@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>چت‌روم ناشناس</title>
+<meta name="description" content="چت‌روم عمومی ناشناس، بدون ثبت‌نام">
+<style>
+  :root {
+    --bg: #111417;
+    --bg-soft: #1a1f24;
+    --bg-input: #1e242b;
+    --text: #e6e9ec;
+    --text-dim: #8b949e;
+    --border: #2c333b;
+    --accent: #4c8dff;
+    --own-bubble: #234370;
+    --other-bubble: #1e242b;
+    --error: #e5534b;
+    --ok: #3fb950;
+  }
+  body.light {
+    --bg: #f6f7f8;
+    --bg-soft: #ffffff;
+    --bg-input: #ffffff;
+    --text: #1f2328;
+    --text-dim: #656d76;
+    --border: #d0d7de;
+    --accent: #0969da;
+    --own-bubble: #d7e6ff;
+    --other-bubble: #ffffff;
+    --error: #cf222e;
+    --ok: #1a7f37;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 17px; font-weight: 700; }
+  #status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  #status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    display: inline-block;
+  }
+  #status.online #status-dot { background: var(--ok); }
+  #status.connecting #status-dot { background: #d29922; }
+  #status.offline #status-dot { background: var(--error); }
+  .spacer { flex: 1; }
+  #nick-area {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  #nick-label { color: var(--text); font-weight: 600; }
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  #rename-box { display: none; gap: 6px; width: 100%; padding-top: 8px; }
+  #rename-box.open { display: flex; }
+  #rename-input {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 6px 10px;
+    max-width: 320px;
+  }
+  #rename-input:focus { outline: 1px solid var(--accent); }
+
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .msg { max-width: 78%; }
+  .msg.own { align-self: flex-start; }
+  .msg.other { align-self: flex-end; }
+  .msg-meta {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+    padding: 0 4px;
+  }
+  .msg-meta .nick { color: var(--accent); font-weight: 600; }
+  .msg-bubble {
+    background: var(--other-bubble);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .msg.own .msg-bubble { background: var(--own-bubble); border-color: transparent; }
+  .system-msg {
+    align-self: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px 12px;
+  }
+
+  #error-bar {
+    display: none;
+    background: var(--bg-soft);
+    color: var(--error);
+    border: 1px solid var(--error);
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 8px 14px;
+    margin: 8px auto 0;
+    max-width: 760px;
+    width: calc(100% - 32px);
+  }
+  #error-bar.show { display: block; }
+
+  footer {
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px 12px;
+  }
+  #composer {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  #input {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 9px 12px;
+    resize: none;
+    min-height: 42px;
+    max-height: 140px;
+  }
+  #input:focus { outline: 1px solid var(--accent); }
+  #send {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 22px;
+    min-height: 42px;
+  }
+  #send:disabled { opacity: 0.45; cursor: not-allowed; }
+  #counter {
+    text-align: left;
+    font-size: 11px;
+    color: var(--text-dim);
+    max-width: 760px;
+    margin: 4px auto 0;
+  }
+  #counter.warn { color: var(--error); }
+
+  @media (max-width: 480px) {
+    header { padding: 8px 12px; }
+    main { padding: 12px; }
+    footer { padding: 8px 12px 10px; }
+    .msg { max-width: 90%; }
+    #send { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>چت‌روم ناشناس</h1>
+  <span id="status" class="connecting"><span id="status-dot"></span><span id="status-text">در حال اتصال…</span></span>
+  <span class="spacer"></span>
+  <span id="nick-area">
+    نام شما: <span id="nick-label">…</span>
+    <button id="rename-btn" type="button">تغییر نام</button>
+    <button id="theme-btn" type="button">حالت روشن</button>
+  </span>
+  <div id="rename-box">
+    <input id="rename-input" type="text" maxlength="30" placeholder="نام مستعار جدید (۲ تا ۳۰ حرف)">
+    <button id="rename-save" type="button">ذخیره</button>
+    <button id="rename-cancel" type="button">انصراف</button>
+  </div>
+</header>
+
+<main id="messages"></main>
+<div id="error-bar" role="alert"></div>
+
+<footer>
+  <form id="composer" autocomplete="off">
+    <textarea id="input" rows="1" maxlength="1000" placeholder="پیام خود را بنویسید…"></textarea>
+    <button id="send" type="submit">ارسال</button>
+  </form>
+  <div id="counter">0 / 1000</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- تنظیمات Supabase (فقط کلید Publishable — هرگز Secret Key اینجا قرار نگیرد) ---------- */
+  var SUPABASE_URL = 'https://mwvqtdkwlsqrkkorqzlx.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TUAGTFAp6rDLK7j2nutqFA_mkOYn1mU';
+  var MAX_LEN = 1000;
+  var LOAD_LIMIT = 50;
+  var RATE_MAX = 5;          // حداکثر تعداد پیام در پنجره زمانی
+  var RATE_WINDOW = 10000;   // پنجره زمانی به میلی‌ثانیه
+  var RETRY_DELAY = 5000;    // فاصله تلاش مجدد اتصال Realtime
+
+  /* ---------- عناصر DOM ---------- */
+  var messagesEl = document.getElementById('messages');
+  var statusEl = document.getElementById('status');
+  var statusText = document.getElementById('status-text');
+  var errorBar = document.getElementById('error-bar');
+  var form = document.getElementById('composer');
+  var input = document.getElementById('input');
+  var sendBtn = document.getElementById('send');
+  var counter = document.getElementById('counter');
+  var nickLabel = document.getElementById('nick-label');
+  var renameBtn = document.getElementById('rename-btn');
+  var renameBox = document.getElementById('rename-box');
+  var renameInput = document.getElementById('rename-input');
+  var renameSave = document.getElementById('rename-save');
+  var renameCancel = document.getElementById('rename-cancel');
+  var themeBtn = document.getElementById('theme-btn');
+
+  /* ---------- هویت ناشناس (ذخیره در localStorage) ---------- */
+  var USERNAME_KEY = 'anonchat.username';
+  var NICKNAME_KEY = 'anonchat.nickname';
+  var THEME_KEY = 'anonchat.theme';
+
+  function randomDigits(n) {
+    var s = '';
+    for (var i = 0; i < n; i++) s += Math.floor(Math.random() * 10);
+    return s;
+  }
+
+  var username = localStorage.getItem(USERNAME_KEY);
+  if (!username) {
+    username = 'u-' + randomDigits(6);
+    localStorage.setItem(USERNAME_KEY, username);
+  }
+
+  var nickname = localStorage.getItem(NICKNAME_KEY);
+  if (!nickname || nickname.length < 2 || nickname.length > 30) {
+    nickname = 'کاربر-' + randomDigits(4);
+    localStorage.setItem(NICKNAME_KEY, nickname);
+  }
+
+  function showNickname() { nickLabel.textContent = nickname; }
+  showNickname();
+
+  /* ---------- تم تیره / روشن ---------- */
+  function applyTheme() {
+    var t = localStorage.getItem(THEME_KEY) || 'dark';
+    document.body.classList.toggle('light', t === 'light');
+    themeBtn.textContent = t === 'light' ? 'حالت تیره' : 'حالت روشن';
+  }
+  applyTheme();
+  themeBtn.addEventListener('click', function () {
+    var t = document.body.classList.contains('light') ? 'dark' : 'light';
+    localStorage.setItem(THEME_KEY, t);
+    applyTheme();
+  });
+
+  /* ---------- ابزارها ---------- */
+  var timeFmt = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+  function formatTime(iso) {
+    try { return timeFmt.format(new Date(iso)); } catch (e) { return ''; }
+  }
+
+  var shownIds = new Set();
+
+  function isNearBottom() {
+    return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
+  }
+
+  function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+  function addMessage(row) {
+    if (!row || row.id == null || shownIds.has(row.id)) return;
+    shownIds.add(row.id);
+
+    var nearBottom = isNearBottom();
+
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (row.username === username ? 'own' : 'other');
+
+    var meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    var nick = document.createElement('span');
+    nick.className = 'nick';
+    nick.textContent = row.nickname || 'کاربر ناشناس';
+    meta.appendChild(nick);
+    meta.appendChild(document.createTextNode(' — ' + formatTime(row.created_at)));
+
+    var bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.textContent = row.content; // نمایش امن با textContent — بدون اجرای HTML یا اسکریپت
+
+    wrap.appendChild(meta);
+    wrap.appendChild(bubble);
+    messagesEl.appendChild(wrap);
+
+    if (nearBottom || row.username === username) scrollToBottom();
+  }
+
+  function addSystemNote(text) {
+    var el = document.createElement('div');
+    el.className = 'system-msg';
+    el.textContent = text;
+    messagesEl.appendChild(el);
+    scrollToBottom();
+  }
+
+  var errorTimer = null;
+  function showError(msg) {
+    errorBar.textContent = msg;
+    errorBar.classList.add('show');
+    clearTimeout(errorTimer);
+    errorTimer = setTimeout(function () { errorBar.classList.remove('show'); }, 6000);
+  }
+
+  /* ---------- وضعیت اتصال ---------- */
+  function setStatus(kind, text) {
+    statusEl.className = kind;
+    statusText.textContent = text;
+  }
+
+  /* ---------- Supabase ---------- */
+  var client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  var channel = null;
+  var retryTimer = null;
+  var connected = false;
+
+  function subscribeRealtime() {
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    if (channel) { client.removeChannel(channel); channel = null; }
+
+    setStatus('connecting', 'در حال اتصال…');
+
+    channel = client
+      .channel('public:messages', { config: { broadcast: { self: false } } })
+      .on('postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages' },
+        function (payload) { addMessage(payload.new); })
+      .subscribe(function (status) {
+        if (status === 'SUBSCRIBED') {
+          connected = true;
+          setStatus('online', 'متصل');
+          refreshRecent(); // پر کردن فاصله پیام‌ها پس از اتصال / اتصال مجدد
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          connected = false;
+          setStatus('offline', 'اتصال قطع شد — تلاش مجدد…');
+          scheduleRetry();
+        }
+      });
+  }
+
+  function scheduleRetry() {
+    if (retryTimer) return;
+    retryTimer = setTimeout(subscribeRealtime, RETRY_DELAY);
+  }
+
+  window.addEventListener('online', function () {
+    if (!connected) subscribeRealtime();
+  });
+  window.addEventListener('offline', function () {
+    connected = false;
+    setStatus('offline', 'شما آفلاین هستید');
+  });
+
+  /* ---------- بارگذاری پیام‌های قبلی ---------- */
+  function refreshRecent() {
+    client
+      .from('messages')
+      .select('id,username,nickname,content,created_at')
+      .order('created_at', { ascending: false })
+      .limit(LOAD_LIMIT)
+      .then(function (res) {
+        if (res.error) {
+          showError('خطا در دریافت پیام‌ها: ' + res.error.message);
+          return;
+        }
+        var rows = (res.data || []).slice().reverse();
+        var hadNone = messagesEl.children.length === 0;
+        rows.forEach(addMessage);
+        if (hadNone && rows.length === 0) {
+          addSystemNote('هنوز پیامی ثبت نشده است — اولین پیام را شما بفرستید.');
+        } else if (hadNone) {
+          scrollToBottom();
+        }
+      });
+  }
+
+  /* ---------- محدودیت ارسال (ضد اسپم) ---------- */
+  var sentTimes = [];
+  function rateLimited() {
+    var now = Date.now();
+    sentTimes = sentTimes.filter(function (t) { return now - t < RATE_WINDOW; });
+    return sentTimes.length >= RATE_MAX;
+  }
+
+  /* ---------- ارسال پیام ---------- */
+  input.addEventListener('input', function () {
+    if (input.value.length > MAX_LEN) input.value = input.value.slice(0, MAX_LEN);
+    counter.textContent = input.value.length + ' / ' + MAX_LEN;
+    counter.classList.toggle('warn', input.value.length > MAX_LEN - 100);
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  });
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var content = input.value.trim();
+
+    if (!content) { showError('پیام خالی است.'); return; }
+    if (content.length > MAX_LEN) { showError('پیام بیش از ۱۰۰۰ کاراکتر است.'); return; }
+    if (rateLimited()) { showError('سرعت ارسال زیاد است — کمی صبر کنید (حداکثر ۵ پیام در ۱۰ ثانیه).'); return; }
+
+    sendBtn.disabled = true;
+    client
+      .from('messages')
+      .insert({ username: username, nickname: nickname, content: content })
+      .select('id,username,nickname,content,created_at')
+      .then(function (res) {
+        sendBtn.disabled = false;
+        if (res.error) {
+          if (!navigator.onLine) {
+            showError('ارسال ناموفق بود — اتصال اینترنت قطع است.');
+          } else {
+            showError('ارسال پیام ناموفق بود: ' + res.error.message);
+          }
+          return;
+        }
+        var row = (res.data || [])[0];
+        if (row) addMessage(row); // پیام تکراری از مسیر Realtime با id حذف می‌شود
+        input.value = '';
+        input.style.height = 'auto';
+        counter.textContent = '0 / ' + MAX_LEN;
+        counter.classList.remove('warn');
+        sentTimes.push(Date.now());
+        input.focus();
+      });
+  });
+
+  /* ---------- تغییر نام مستعار ---------- */
+  renameBtn.addEventListener('click', function () {
+    renameBox.classList.toggle('open');
+    renameInput.value = nickname;
+    if (renameBox.classList.contains('open')) renameInput.focus();
+  });
+  renameCancel.addEventListener('click', function () { renameBox.classList.remove('open'); });
+
+  function saveNickname() {
+    var v = renameInput.value.trim();
+    if (v.length < 2 || v.length > 30) {
+      showError('نام مستعار باید بین ۲ تا ۳۰ حرف باشد.');
+      return;
+    }
+    nickname = v;
+    localStorage.setItem(NICKNAME_KEY, nickname);
+    showNickname();
+    renameBox.classList.remove('open');
+  }
+  renameSave.addEventListener('click', saveNickname);
+  renameInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); saveNickname(); }
+    if (e.key === 'Escape') renameBox.classList.remove('open');
+  });
+
+  /* ---------- شروع ---------- */
+  subscribeRealtime();
+  input.focus();
+})();
+</script>
+</body>
+</html>
