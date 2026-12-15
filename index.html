@@ -7,30 +7,44 @@
 <meta name="description" content="چت‌روم خصوصی با رمز مشترک">
 <style>
   :root {
-    --bg: #111417;
-    --bg-soft: #1a1f24;
-    --bg-input: #1e242b;
-    --text: #e6e9ec;
-    --text-dim: #8b949e;
-    --border: #2c333b;
-    --accent: #4c8dff;
-    --own-bubble: #234370;
-    --other-bubble: #1e242b;
-    --error: #e5534b;
-    --ok: #3fb950;
+    /* پالت شبیه Telegram Desktop — تم تیره (پیش‌فرض) */
+    --bg: #0e1621;
+    --bg-soft: #17212b;
+    --bg-input: #242f3d;
+    --bg-hover: #2b3848;
+    --text: #e8edf2;
+    --text-dim: #7f91a4;
+    --border: #1d2a38;
+    --accent: #4c9ce2;
+    --accent-soft: rgba(76, 156, 226, 0.14);
+    --own-bubble: #2b5278;
+    --own-bubble-2: #24476a;
+    --other-bubble: #182533;
+    --error: #ec3942;
+    --ok: #49c455;
+    --connecting: #e8a33d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.45);
   }
   body.light {
-    --bg: #f6f7f8;
+    /* پالت روشن ملایم */
+    --bg: #e6ecf0;
     --bg-soft: #ffffff;
     --bg-input: #ffffff;
-    --text: #1f2328;
-    --text-dim: #656d76;
-    --border: #d0d7de;
-    --accent: #0969da;
-    --own-bubble: #d7e6ff;
+    --bg-hover: #eef3f7;
+    --text: #1c2733;
+    --text-dim: #70818c;
+    --border: #d7dde3;
+    --accent: #3a8ede;
+    --accent-soft: rgba(58, 142, 222, 0.12);
+    --own-bubble: #d3e7fb;
+    --own-bubble-2: #c2d9f5;
     --other-bubble: #ffffff;
-    --error: #cf222e;
-    --ok: #1a7f37;
+    --error: #d93036;
+    --ok: #2ea14b;
+    --connecting: #c78a1f;
+    --shadow: 0 1px 2px rgba(16, 35, 47, 0.14);
+    --shadow-card: 0 8px 30px rgba(16, 35, 47, 0.18);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -44,7 +58,35 @@
     line-height: 1.7;
   }
 
-  /* ---------- صفحه ورود ---------- */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  button {
+    font-family: inherit;
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--text); }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    flex: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--bg-hover); color: var(--accent); }
+  .icon-btn svg { width: 20px; height: 20px; }
+
+  /* ================= صفحه ورود ================= */
   #auth-screen {
     flex: 1;
     display: none;
@@ -59,226 +101,480 @@
   body.locked > footer { display: none; }
   .auth-card {
     background: var(--bg-soft);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px 24px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    padding: 34px 28px 28px;
     width: 100%;
-    max-width: 360px;
+    max-width: 380px;
+    text-align: center;
+    position: relative;
   }
-  .auth-card h2 { font-size: 18px; margin-bottom: 6px; }
-  .auth-card .hint { font-size: 13px; color: var(--text-dim); margin-bottom: 18px; }
+  #auth-theme-btn {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+  }
+  .auth-logo {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--accent), var(--own-bubble));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+  }
+  .auth-logo svg { width: 36px; height: 36px; fill: #ffffff; }
+  .auth-card h2 { font-size: 20px; margin-bottom: 6px; }
+  .auth-card .hint { font-size: 13px; color: var(--text-dim); margin-bottom: 22px; }
   #login-password {
     width: 100%;
     background: var(--bg-input);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
     color: var(--text);
     font-family: inherit;
     font-size: 15px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s ease;
   }
-  #login-password:focus { outline: 1px solid var(--accent); }
+  #login-password:focus { outline: none; border-color: var(--accent); }
   .remember-row {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 13px;
     color: var(--text-dim);
-    margin-bottom: 16px;
+    margin-bottom: 18px;
     cursor: pointer;
     user-select: none;
+    justify-content: flex-start;
   }
-  .remember-row input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .remember-row input { accent-color: var(--accent); width: 16px; height: 16px; }
   #login-btn {
     width: 100%;
     background: var(--accent);
     color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
+    border-radius: 10px;
+    font-size: 15px;
     font-weight: 600;
-    padding: 10px;
+    padding: 11px;
+    transition: filter 0.15s ease;
   }
-  #login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  #login-btn:hover { filter: brightness(1.08); color: #ffffff; }
+  #login-btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .login-error {
     color: var(--error);
     font-size: 13px;
     min-height: 20px;
-    margin-top: 10px;
+    margin-top: 12px;
     white-space: pre-wrap;
   }
 
+  /* ================= هدر ================= */
   header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 16px;
+    gap: 12px;
+    padding: 9px 16px;
     background: var(--bg-soft);
     border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
     flex-wrap: wrap;
+    z-index: 2;
   }
-  header h1 { font-size: 17px; font-weight: 700; }
+  .chat-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--accent), var(--own-bubble));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .chat-avatar svg { width: 22px; height: 22px; fill: #ffffff; }
+  .chat-title { min-width: 0; }
+  .chat-name { font-size: 15px; font-weight: 700; line-height: 1.4; }
   #status {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 6px;
     font-size: 12px;
     color: var(--text-dim);
     white-space: nowrap;
+    line-height: 1.4;
   }
   #status-dot {
     width: 8px; height: 8px;
     border-radius: 50%;
     background: var(--text-dim);
     display: inline-block;
+    flex: none;
   }
   #status.online #status-dot { background: var(--ok); }
-  #status.connecting #status-dot { background: #d29922; }
+  #status.connecting #status-dot { background: var(--connecting); }
   #status.offline #status-dot { background: var(--error); }
   .spacer { flex: 1; }
   #nick-area {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
+  }
+  .user-chip {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px 5px 14px;
     font-size: 13px;
     color: var(--text-dim);
+    max-width: 220px;
   }
-  #nick-label { color: var(--text); font-weight: 600; }
-  button {
-    font-family: inherit;
-    font-size: 13px;
-    background: transparent;
+  .chip-avatar {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent-soft);
     color: var(--accent);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 10px;
-    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
   }
-  button:hover { border-color: var(--accent); }
-  #rename-box { display: none; gap: 6px; width: 100%; padding-top: 8px; }
+  #nick-label {
+    color: var(--text);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #rename-box {
+    display: none;
+    gap: 6px;
+    width: 100%;
+    padding-top: 10px;
+  }
   #rename-box.open { display: flex; }
   #rename-input {
     flex: 1;
     background: var(--bg-input);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     color: var(--text);
     font-family: inherit;
     font-size: 14px;
-    padding: 6px 10px;
-    max-width: 320px;
+    padding: 7px 12px;
+    max-width: 340px;
   }
-  #rename-input:focus { outline: 1px solid var(--accent); }
+  #rename-input:focus { outline: none; border-color: var(--accent); }
+  .soft-btn {
+    font-size: 13px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+  }
+  .soft-btn:hover { color: var(--accent); border-color: var(--accent); }
 
+  /* ================= پیام‌ها ================= */
   main {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 18px 16px 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    max-width: 760px;
+    gap: 8px;
+    max-width: 860px;
     width: 100%;
     margin: 0 auto;
   }
-  .msg { max-width: 78%; }
-  .msg.own { align-self: flex-start; }
-  .msg.other { align-self: flex-end; }
-  .msg-meta {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-bottom: 3px;
-    padding: 0 4px;
+  .msg {
+    max-width: 72%;
+    animation: msg-in 0.18s ease-out;
+    display: flex;
+    align-items: center;
+    gap: 2px;
   }
-  .msg-meta .nick { color: var(--accent); font-weight: 600; }
+  .msg.own { flex-direction: row-reverse; }
+
+  /* دکمه پاسخ دادن روی هر پیام */
+  .reply-trigger {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    opacity: 0;
+    flex: none;
+    transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .reply-trigger svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+    transform: scaleX(-1); /* آینه‌سازی فلش پاسخ برای RTL */
+  }
+  .msg:hover .reply-trigger,
+  .reply-trigger:focus-visible { opacity: 1; }
+  .reply-trigger:hover { background: var(--bg-hover); color: var(--accent); }
+  .reply-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  @media (hover: none) {
+    .reply-trigger { opacity: 0.45; }
+  }
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .msg { animation: none; }
+  }
+  /* در RTL مثل تلگرام: پیام‌های دیگران سمت راست، پیام‌های خود کاربر سمت چپ */
+  .msg.other { align-self: flex-start; }
+  .msg.own { align-self: flex-end; }
   .msg-bubble {
     background: var(--other-bubble);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 12px;
-    white-space: pre-wrap;
-    word-break: break-word;
+    border-radius: 14px 14px 14px 4px;
+    padding: 8px 12px 6px;
+    box-shadow: var(--shadow);
     overflow-wrap: anywhere;
   }
-  .msg.own .msg-bubble { background: var(--own-bubble); border-color: transparent; }
+  .msg.own .msg-bubble {
+    background: linear-gradient(180deg, var(--own-bubble), var(--own-bubble-2));
+    border-radius: 14px 14px 4px 14px;
+    color: #ffffff;
+  }
+  .msg-sender {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .msg.own .msg-sender { display: none; }
+  .msg-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-time {
+    display: block;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-dim);
+    margin-top: 3px;
+  }
+  .msg.own .msg-time { color: rgba(255, 255, 255, 0.72); }
+
+  /* نقل‌قول پیام اصلی داخل حباب پاسخ */
+  .quote {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    margin-bottom: 4px;
+    max-width: 100%;
+    transition: background 0.15s ease;
+  }
+  .quote:hover { background: rgba(255, 255, 255, 0.12); }
+  .msg.own .quote { background: rgba(255, 255, 255, 0.18); }
+  .msg.own .quote:hover { background: rgba(255, 255, 255, 0.26); }
+  .quote:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .quote-bar {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    flex: none;
+  }
+  .msg.own .quote-bar { background: #ffffff; }
+  .quote-body {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 1px 0;
+  }
+  .quote-name {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .msg.own .quote-name { color: #dbeeff; }
+  .quote-text {
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .msg.own .quote-text { color: rgba(255, 255, 255, 0.78); }
+
+  /* در تم روشن، حباب خروجی آبی روشن است — متن باید تیره بماند */
+  body.light .msg.own .msg-bubble { color: var(--text); }
+  body.light .msg.own .msg-time { color: rgba(28, 39, 51, 0.55); }
+  body.light .msg.own .quote { background: rgba(255, 255, 255, 0.6); }
+  body.light .msg.own .quote:hover { background: rgba(255, 255, 255, 0.85); }
+  body.light .msg.own .quote-bar { background: var(--accent); }
+  body.light .msg.own .quote-name { color: var(--accent); }
+  body.light .msg.own .quote-text { color: var(--text-dim); }
+
+  /* هایلایت لحظه‌ای پیام اصلی هنگام پرش */
+  .msg.msg-highlight .msg-bubble {
+    animation: quote-flash 1.8s ease-out;
+  }
+  @keyframes quote-flash {
+    0%   { box-shadow: 0 0 0 4px var(--accent); }
+    60%  { box-shadow: 0 0 0 3px var(--accent); }
+    100% { box-shadow: var(--shadow); }
+  }
+
   .system-msg {
     align-self: center;
     font-size: 12px;
     color: var(--text-dim);
     background: var(--bg-soft);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 3px 12px;
+    border-radius: 999px;
+    padding: 4px 14px;
+    box-shadow: var(--shadow);
+    animation: msg-in 0.18s ease-out;
   }
 
+  /* ================= نوار خطا ================= */
   #error-bar {
     display: none;
     background: var(--bg-soft);
     color: var(--error);
-    border: 1px solid var(--error);
-    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-right: 3px solid var(--error);
+    border-radius: 10px;
     font-size: 13px;
-    padding: 8px 14px;
+    padding: 9px 14px;
     margin: 8px auto 0;
-    max-width: 760px;
+    max-width: 860px;
     width: calc(100% - 32px);
+    box-shadow: var(--shadow);
   }
   #error-bar.show { display: block; }
 
+  /* ================= نوار ارسال و پیش‌نمایش پاسخ ================= */
   footer {
     background: var(--bg-soft);
     border-top: 1px solid var(--border);
     padding: 10px 16px 12px;
   }
+  #reply-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    max-width: 860px;
+    margin: 0 auto 8px;
+  }
+  #reply-bar.show { display: flex; }
+  .reply-indicator {
+    width: 3px;
+    align-self: stretch;
+    border-radius: 2px;
+    background: var(--accent);
+    flex: none;
+  }
+  .reply-preview {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .reply-name {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+  .reply-text {
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #reply-cancel { color: var(--text-dim); }
+  #reply-cancel:hover { color: var(--error); background: var(--bg-hover); }
+  #reply-cancel svg { width: 18px; height: 18px; }
   #composer {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     align-items: flex-end;
-    max-width: 760px;
+    max-width: 860px;
     margin: 0 auto;
   }
   #input {
     flex: 1;
     background: var(--bg-input);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 22px;
     color: var(--text);
     font-family: inherit;
     font-size: 15px;
-    padding: 9px 12px;
+    padding: 10px 16px;
     resize: none;
-    min-height: 42px;
+    min-height: 44px;
     max-height: 140px;
+    transition: border-color 0.15s ease;
   }
-  #input:focus { outline: 1px solid var(--accent); }
+  #input:focus { outline: none; border-color: var(--accent); }
   #send {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     background: var(--accent);
     color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 10px 22px;
-    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-shadow: var(--shadow);
+    transition: filter 0.15s ease;
+    margin-bottom: 0;
   }
+  #send:hover { filter: brightness(1.08); color: #ffffff; }
   #send:disabled { opacity: 0.45; cursor: not-allowed; }
+  #send svg { width: 22px; height: 22px; fill: #ffffff; margin-right: -2px; }
   #counter {
+    direction: ltr;
+    unicode-bidi: embed;
     text-align: left;
     font-size: 11px;
     color: var(--text-dim);
-    max-width: 760px;
+    max-width: 860px;
     margin: 4px auto 0;
   }
   #counter.warn { color: var(--error); }
 
-  @media (max-width: 480px) {
-    header { padding: 8px 12px; }
-    main { padding: 12px; }
-    footer { padding: 8px 12px 10px; }
-    .msg { max-width: 90%; }
-    #send { padding: 10px 16px; }
-    .auth-card { padding: 22px 16px; }
+  @media (max-width: 560px) {
+    header { padding: 8px 10px; gap: 8px; }
+    .chat-avatar { width: 36px; height: 36px; }
+    .chat-avatar svg { width: 19px; height: 19px; }
+    .chat-name { font-size: 14px; }
+    .user-chip { max-width: 140px; padding: 4px 9px 4px 11px; }
+    .icon-btn { width: 34px; height: 34px; }
+    main { padding: 12px 10px 8px; }
+    footer { padding: 8px 10px 10px; }
+    .msg { max-width: 88%; }
+    .quote-text { max-width: 56vw; }
+    #reply-bar { padding: 7px 10px; }
+    #counter { margin: 3px 10px 0; }
+    .auth-card { padding: 26px 18px 22px; }
   }
 </style>
 </head>
@@ -286,6 +582,13 @@
 
 <div id="auth-screen">
   <div class="auth-card">
+    <button id="auth-theme-btn" type="button" class="icon-btn" title="حالت روشن" aria-label="تغییر تم">
+      <svg id="auth-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="auth-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <div class="auth-logo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.04 15.51l-.38 5.32c.54 0 .78-.23 1.06-.51l2.55-2.44 5.29 3.87c.97.53 1.66.26 1.92-.89L22.9 4.28c.31-1.43-.52-1.99-1.46-1.64L2.7 10.05c-1.4.54-1.38 1.32-.24 1.67l4.69 1.46L18.3 6.7c.51-.34.98-.15.6.19l-9.86 8.62z"/></svg>
+    </div>
     <h2>چت‌روم ناشناس</h2>
     <p class="hint">این چت‌روم خصوصی است. برای ورود، رمز مشترک را وارد کنید.</p>
     <form id="login-form" autocomplete="off">
@@ -301,19 +604,34 @@
 </div>
 
 <header>
-  <h1>چت‌روم ناشناس</h1>
-  <span id="status" class="connecting"><span id="status-dot"></span><span id="status-text">در حال اتصال…</span></span>
+  <div class="chat-avatar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.04 15.51l-.38 5.32c.54 0 .78-.23 1.06-.51l2.55-2.44 5.29 3.87c.97.53 1.66.26 1.92-.89L22.9 4.28c.31-1.43-.52-1.99-1.46-1.64L2.7 10.05c-1.4.54-1.38 1.32-.24 1.67l4.69 1.46L18.3 6.7c.51-.34.98-.15.6.19l-9.86 8.62z"/></svg>
+  </div>
+  <div class="chat-title">
+    <div class="chat-name">چت‌روم ناشناس</div>
+    <span id="status" class="connecting"><span id="status-dot"></span><span id="status-text">در حال اتصال…</span></span>
+  </div>
   <span class="spacer"></span>
   <span id="nick-area">
-    نام شما: <span id="nick-label">…</span>
-    <button id="rename-btn" type="button">تغییر نام</button>
-    <button id="theme-btn" type="button">حالت روشن</button>
-    <button id="logout-btn" type="button">خروج</button>
+    <span class="user-chip">
+      <span class="chip-avatar" id="chip-avatar">؟</span>
+      <span id="nick-label">…</span>
+    </span>
+    <button id="rename-btn" type="button" class="icon-btn" title="تغییر نام مستعار" aria-label="تغییر نام مستعار">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </button>
+    <button id="theme-btn" type="button" class="icon-btn" title="حالت روشن" aria-label="تغییر تم">
+      <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <button id="logout-btn" type="button" class="icon-btn" title="خروج از حساب" aria-label="خروج از حساب">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
   </span>
   <div id="rename-box">
     <input id="rename-input" type="text" maxlength="30" placeholder="نام مستعار جدید (۲ تا ۳۰ حرف)">
-    <button id="rename-save" type="button">ذخیره</button>
-    <button id="rename-cancel" type="button">انصراف</button>
+    <button id="rename-save" type="button" class="soft-btn">ذخیره</button>
+    <button id="rename-cancel" type="button" class="soft-btn">انصراف</button>
   </div>
 </header>
 
@@ -321,9 +639,21 @@
 <div id="error-bar" role="alert"></div>
 
 <footer>
+  <div id="reply-bar">
+    <div class="reply-indicator"></div>
+    <div class="reply-preview">
+      <div class="reply-name" id="reply-name"></div>
+      <div class="reply-text" id="reply-text"></div>
+    </div>
+    <button id="reply-cancel" type="button" class="icon-btn" title="لغو پاسخ" aria-label="لغو پاسخ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
   <form id="composer" autocomplete="off">
     <textarea id="input" rows="1" maxlength="1000" placeholder="پیام خود را بنویسید…"></textarea>
-    <button id="send" type="submit">ارسال</button>
+    <button id="send" type="submit" title="ارسال پیام" aria-label="ارسال پیام">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.04 15.51l-.38 5.32c.54 0 .78-.23 1.06-.51l2.55-2.44 5.29 3.87c.97.53 1.66.26 1.92-.89L22.9 4.28c.31-1.43-.52-1.99-1.46-1.64L2.7 10.05c-1.4.54-1.38 1.32-.24 1.67l4.69 1.46L18.3 6.7c.51-.34.98-.15.6.19l-9.86 8.62z"/></svg>
+    </button>
   </form>
   <div id="counter">0 / 1000</div>
 </footer>
@@ -362,6 +692,7 @@
   var sendBtn = document.getElementById('send');
   var counter = document.getElementById('counter');
   var nickLabel = document.getElementById('nick-label');
+  var chipAvatar = document.getElementById('chip-avatar');
   var renameBtn = document.getElementById('rename-btn');
   var renameBox = document.getElementById('rename-box');
   var renameInput = document.getElementById('rename-input');
@@ -369,6 +700,10 @@
   var renameCancel = document.getElementById('rename-cancel');
   var themeBtn = document.getElementById('theme-btn');
   var logoutBtn = document.getElementById('logout-btn');
+  var replyBar = document.getElementById('reply-bar');
+  var replyNameEl = document.getElementById('reply-name');
+  var replyTextEl = document.getElementById('reply-text');
+  var replyCancelBtn = document.getElementById('reply-cancel');
 
   /* ---------- هویت ناشناس (ذخیره در localStorage) ---------- */
   var USERNAME_KEY = 'anonchat.username';
@@ -395,21 +730,37 @@
     localStorage.setItem(NICKNAME_KEY, nickname);
   }
 
-  function showNickname() { nickLabel.textContent = nickname; }
+  function showNickname() {
+    nickLabel.textContent = nickname;
+    chipAvatar.textContent = (nickname.trim().charAt(0) || '؟');
+  }
   showNickname();
 
   /* ---------- تم تیره / روشن ---------- */
+  var authThemeBtn = document.getElementById('auth-theme-btn');
+
   function applyTheme() {
     var t = localStorage.getItem(THEME_KEY) || 'dark';
-    document.body.classList.toggle('light', t === 'light');
-    themeBtn.textContent = t === 'light' ? 'حالت تیره' : 'حالت روشن';
+    var isLight = t === 'light';
+    document.body.classList.toggle('light', isLight);
+    document.getElementById('icon-moon').style.display = isLight ? 'none' : '';
+    document.getElementById('icon-sun').style.display = isLight ? '' : 'none';
+    document.getElementById('auth-icon-moon').style.display = isLight ? 'none' : '';
+    document.getElementById('auth-icon-sun').style.display = isLight ? '' : 'none';
+    var label = isLight ? 'حالت تیره' : 'حالت روشن';
+    themeBtn.title = label;
+    themeBtn.setAttribute('aria-label', label);
+    authThemeBtn.title = label;
+    authThemeBtn.setAttribute('aria-label', label);
   }
-  applyTheme();
-  themeBtn.addEventListener('click', function () {
+  function toggleTheme() {
     var t = document.body.classList.contains('light') ? 'dark' : 'light';
     localStorage.setItem(THEME_KEY, t);
     applyTheme();
-  });
+  }
+  applyTheme();
+  themeBtn.addEventListener('click', toggleTheme);
+  authThemeBtn.addEventListener('click', toggleTheme);
 
   /* ---------- ابزارها ---------- */
   var timeFmt = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' });
@@ -419,6 +770,7 @@
   }
 
   var shownIds = new Set();
+  var msgById = {}; // نگاشت id پیام به داده آن — برای ساخت نقل‌قول‌ها
 
   function isNearBottom() {
     return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
@@ -426,37 +778,226 @@
 
   function scrollToBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 
-  function addMessage(row) {
-    if (!row || row.id == null || shownIds.has(row.id)) return;
-    shownIds.add(row.id);
-
-    var nearBottom = isNearBottom();
-
+  function buildMessageEl(row) {
     var wrap = document.createElement('div');
     wrap.className = 'msg ' + (row.username === username ? 'own' : 'other');
-
-    var meta = document.createElement('div');
-    meta.className = 'msg-meta';
-    var nick = document.createElement('span');
-    nick.className = 'nick';
-    nick.textContent = row.nickname || 'کاربر ناشناس';
-    meta.appendChild(nick);
-    meta.appendChild(document.createTextNode(' — ' + formatTime(row.created_at)));
+    wrap.setAttribute('data-mid', row.id);
+    wrap.setAttribute('data-cat', row.created_at || '');
 
     var bubble = document.createElement('div');
     bubble.className = 'msg-bubble';
-    bubble.textContent = row.content; // نمایش امن با textContent — بدون اجرای HTML یا اسکریپت
 
-    wrap.appendChild(meta);
+    /* نقل‌قول پیام اصلی (در صورت وجود reply_to) */
+    if (row.reply_to != null) {
+      var quote = document.createElement('div');
+      quote.className = 'quote';
+      quote.title = 'رفتن به پیام اصلی';
+      quote.setAttribute('role', 'button');
+      quote.tabIndex = 0;
+      quote.setAttribute('aria-label', 'رفتن به پیام اصلی');
+      var qbar = document.createElement('div');
+      qbar.className = 'quote-bar';
+      var qbody = document.createElement('div');
+      qbody.className = 'quote-body';
+      var qname = document.createElement('div');
+      qname.className = 'quote-name';
+      var qtext = document.createElement('div');
+      qtext.className = 'quote-text';
+      qbody.appendChild(qname);
+      qbody.appendChild(qtext);
+      quote.appendChild(qbar);
+      quote.appendChild(qbody);
+      quote.addEventListener('click', function () { jumpToMessage(row.reply_to); });
+      quote.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          jumpToMessage(row.reply_to);
+        }
+      });
+      bubble.appendChild(quote);
+
+      var orig = msgById[row.reply_to];
+      if (orig) {
+        fillQuote(qname, qtext, orig);
+      } else {
+        // پیام اصلی بین پیام‌های بارگذاری‌شده نیست — از دیتابیس واکشی می‌شود
+        qname.textContent = 'پیام اصلی';
+        qtext.textContent = 'در حال بارگیری…';
+        fetchOriginal(row.reply_to, qname, qtext);
+      }
+    }
+
+    if (row.username !== username) {
+      var sender = document.createElement('div');
+      sender.className = 'msg-sender';
+      sender.textContent = row.nickname || 'کاربر ناشناس';
+      bubble.appendChild(sender);
+    }
+
+    var text = document.createElement('div');
+    text.className = 'msg-text';
+    text.textContent = row.content; // نمایش امن با textContent — بدون اجرای HTML یا اسکریپت
+    bubble.appendChild(text);
+
+    var time = document.createElement('span');
+    time.className = 'msg-time';
+    time.textContent = formatTime(row.created_at);
+    bubble.appendChild(time);
+
     wrap.appendChild(bubble);
-    messagesEl.appendChild(wrap);
+
+    /* دکمه پاسخ دادن */
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'reply-trigger';
+    trigger.title = 'پاسخ دادن';
+    trigger.setAttribute('aria-label', 'پاسخ دادن');
+    trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>';
+    trigger.addEventListener('click', function () { setReply(row); });
+    wrap.appendChild(trigger);
+
+    return wrap;
+  }
+
+  /* درج پیام در جایگاه زمانی صحیح — ترتیب پیام‌ها همیشه با Realtime و بارگذاری اولیه حفظ می‌شود */
+  function orderedInsert(wrap, createdAt) {
+    var kids = messagesEl.children;
+    for (var i = kids.length - 1; i >= 0; i--) {
+      var kid = kids[i];
+      if (!kid.classList.contains('msg')) continue;
+      if ((kid.getAttribute('data-cat') || '') <= (createdAt || '')) {
+        messagesEl.insertBefore(wrap, kid.nextSibling);
+        return;
+      }
+    }
+    messagesEl.insertBefore(wrap, messagesEl.firstChild);
+  }
+
+  function removeEmptyNote() {
+    var emptyNote = messagesEl.querySelector('.system-empty');
+    if (emptyNote && emptyNote.parentNode) emptyNote.parentNode.removeChild(emptyNote);
+  }
+
+  function addMessage(row) {
+    if (!row || row.id == null || shownIds.has(row.id)) return;
+    shownIds.add(row.id);
+    msgById[row.id] = row;
+    removeEmptyNote();
+
+    var nearBottom = isNearBottom();
+    orderedInsert(buildMessageEl(row), row.created_at || '');
 
     if (nearBottom || row.username === username) scrollToBottom();
   }
 
-  function addSystemNote(text) {
+  /* درج پیام واکشی‌شده از دیتابیس (بدون تکرار) و برگرداندن عنصر آن */
+  function insertMessage(row, done) {
+    if (!row || row.id == null) { if (done) done(null); return; }
+    var key = String(row.id);
+    var existing = messagesEl.querySelector('[data-mid="' + key + '"]');
+    if (existing) { if (done) done(existing); return; }
+    if (shownIds.has(row.id)) { if (done) done(null); return; }
+    shownIds.add(row.id);
+    msgById[row.id] = row;
+    removeEmptyNote();
+    var wrap = buildMessageEl(row);
+    orderedInsert(wrap, row.created_at || '');
+    if (done) done(wrap);
+  }
+
+  /* ---------- قابلیت Reply ---------- */
+
+  function fillQuote(qname, qtext, orig) {
+    qname.textContent = orig.nickname || 'کاربر ناشناس';
+    var t = String(orig.content == null ? '' : orig.content).replace(/\s+/g, ' ').trim();
+    qtext.textContent = t.length > 120 ? t.slice(0, 120) + '…' : t;
+  }
+
+  function fetchOriginal(id, qname, qtext) {
+    if (!client) { qtext.textContent = 'بارگیری ناموفق بود'; return; }
+    client
+      .from('messages')
+      .select('id,username,nickname,content,created_at,reply_to')
+      .eq('id', id)
+      .then(function (res) {
+        if (res.error || !(res.data || []).length) {
+          qtext.textContent = 'بارگیری ناموفق بود';
+          return;
+        }
+        var o = res.data[0];
+        msgById[o.id] = o;
+        fillQuote(qname, qtext, o);
+      })
+      .catch(function () {
+        // خطای شبکه یا غیرمنتظره هنگام واکشی پیام اصلی نقل‌قول
+        qtext.textContent = !navigator.onLine ? 'اتصال اینترنت قطع است' : 'بارگیری ناموفق بود';
+      });
+  }
+
+  function scrollToMessage(el) {
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('msg-highlight');
+    void el.offsetWidth; // برای شروع مجدد انیمیشن هایلایت
+    el.classList.add('msg-highlight');
+    setTimeout(function () { el.classList.remove('msg-highlight'); }, 1800);
+  }
+
+  function jumpToMessage(id) {
+    // اگر پیام اصلی هم‌اکنون نمایش داده می‌شود، فقط برو و هایلایت کن
+    var existing = messagesEl.querySelector('[data-mid="' + String(id) + '"]');
+    if (existing) { scrollToMessage(existing); return; }
+
+    var insertAndGo = function (row) {
+      insertMessage(row, function (target) { scrollToMessage(target); });
+    };
+
+    // اگر داده‌ی پیام قبلاً هنگام ساخت نقل‌قول واکشی شده، بدون درخواست جدید درج کن
+    var cached = msgById[id];
+    if (cached) { insertAndGo(cached); return; }
+
+    if (!client) { showError('برای یافتن پیام اصلی باید در چت وارد شده باشید.'); return; }
+
+    client
+      .from('messages')
+      .select('id,username,nickname,content,created_at,reply_to')
+      .eq('id', id)
+      .then(function (res) {
+        if (res.error || !(res.data || []).length) {
+          showError('بارگیری پیام اصلی ناموفق بود — دوباره تلاش کنید.');
+          return;
+        }
+        var o = res.data[0];
+        msgById[o.id] = o;
+        // اگر هم‌زمان از مسیر Realtime یا refreshRecent نمایش داده شده بود، تکراری ساخته نمی‌شود
+        insertAndGo(o);
+      })
+      .catch(function () {
+        // خطای شبکه یا غیرمنتظره هنگام پرش به پیام اصلی
+        showError(networkErrorMsg());
+      });
+  }
+
+  var replyState = { id: null };
+
+  function setReply(row) {
+    replyState.id = row.id;
+    replyNameEl.textContent = row.nickname || 'کاربر ناشناس';
+    var t = String(row.content == null ? '' : row.content).replace(/\s+/g, ' ').trim();
+    replyTextEl.textContent = t.length > 90 ? t.slice(0, 90) + '…' : t;
+    replyBar.classList.add('show');
+    input.focus();
+  }
+
+  function cancelReply() {
+    replyState.id = null;
+    replyBar.classList.remove('show');
+  }
+  replyCancelBtn.addEventListener('click', cancelReply);
+
+  function addSystemNote(text, cls) {
     var el = document.createElement('div');
-    el.className = 'system-msg';
+    el.className = 'system-msg' + (cls ? ' ' + cls : '');
     el.textContent = text;
     messagesEl.appendChild(el);
     scrollToBottom();
@@ -468,6 +1009,13 @@
     errorBar.classList.add('show');
     clearTimeout(errorTimer);
     errorTimer = setTimeout(function () { errorBar.classList.remove('show'); }, 6000);
+  }
+
+  // پیام مناسب خطاهای شبکه بر اساس وضعیت اینترنت — در تمام درخواست‌های حساس استفاده می‌شود
+  function networkErrorMsg() {
+    return !navigator.onLine
+      ? 'اتصال اینترنت قطع است — پس از بازگشت اتصال دوباره تلاش کنید.'
+      : 'ارتباط با سرور برقرار نشد — اتصال اینترنت یا سرویس را بررسی کنید.';
   }
 
   function showLoginError(msg) {
@@ -541,10 +1089,16 @@
 
   function handleAuthFailure(message) {
     if (channel) { try { client.removeChannel(channel); } catch (e) {} channel = null; }
-    if (client) { try { client.auth.signOut(); } catch (e) {} }
+    if (client) {
+      try {
+        var so = client.auth.signOut();
+        if (so && typeof so.catch === 'function') so.catch(function () {});
+      } catch (e) {}
+    }
     client = null;
     connected = false;
     inChat = false;
+    cancelReply();
     clearAuthAll();
     document.body.classList.add('locked');
     if (message) showLoginError(message);
@@ -570,6 +1124,10 @@
     if (password.length > 128) { showLoginError('رمز واردشده بیش از حد طولانی است.'); return; }
     if (loginThrottled()) {
       showLoginError('تلاش‌های ورود زیاد است — یک دقیقه دیگر دوباره امتحان کنید.');
+      return;
+    }
+    if (!navigator.onLine) {
+      showLoginError('اتصال اینترنت قطع است — پس از بازگشت اتصال دوباره تلاش کنید.');
       return;
     }
 
@@ -660,7 +1218,18 @@
           return;
         }
         enterChat();
+      }).catch(function () {
+        // خطای شبکه یا غیرمنتظره هنگام اعتبارسنجی توکن با سرور
+        // نشست ذخیره‌شده پاک نمی‌شود تا با بازنگری صفحه دوباره تلاش شود
+        client = null;
+        showLoginError('بررسی نشست ناموفق بود — ' + networkErrorMsg());
+        loginPassword.focus();
       });
+    }).catch(function () {
+      // خطای شبکه هنگام خواندن یا تمدید نشست — نشست ذخیره‌شده پاک نمی‌شود
+      client = null;
+      showLoginError('بررسی نشست قبلی ناموفق بود — ' + networkErrorMsg());
+      loginPassword.focus();
     });
   }
 
@@ -671,7 +1240,7 @@
   });
 
   /* ================================================================
-     بخش چت (همان منطق قبلی) — اما فقط پس از ورود اجرا می‌شود
+     بخش چت — منطق بدون تغییر؛ فقط ظاهر جدید
      ================================================================ */
 
   function subscribeRealtime() {
@@ -716,9 +1285,10 @@
 
   /* ---------- بارگذاری پیام‌های قبلی ---------- */
   function refreshRecent() {
+    if (!client) return;
     client
       .from('messages')
-      .select('id,username,nickname,content,created_at')
+      .select('id,username,nickname,content,created_at,reply_to')
       .order('created_at', { ascending: false })
       .limit(LOAD_LIMIT)
       .then(function (res) {
@@ -735,10 +1305,14 @@
         var hadNone = messagesEl.children.length === 0;
         rows.forEach(addMessage);
         if (hadNone && rows.length === 0) {
-          addSystemNote('هنوز پیامی ثبت نشده است — اولین پیام را شما بفرستید.');
+          addSystemNote('هنوز پیامی ثبت نشده است — اولین پیام را شما بفرستید.', 'system-empty');
         } else if (hadNone) {
           scrollToBottom();
         }
+      })
+      .catch(function () {
+        // خطای شبکه یا غیرمنتظره — درخواست ناموفق نباید خطای مدیریت‌نشده ایجاد کند
+        if (inChat) showError(networkErrorMsg());
       });
   }
 
@@ -773,12 +1347,16 @@
     if (!content) { showError('پیام خالی است.'); return; }
     if (content.length > MAX_LEN) { showError('پیام بیش از ۱۰۰۰ کاراکتر است.'); return; }
     if (rateLimited()) { showError('سرعت ارسال زیاد است — کمی صبر کنید (حداکثر ۵ پیام در ۱۰ ثانیه).'); return; }
+    if (!client) { showError('برای ارسال پیام باید در چت وارد شده باشید.'); return; }
+    if (!navigator.onLine) { showError('ارسال ناموفق بود — اتصال اینترنت قطع است.'); return; }
 
     sendBtn.disabled = true;
+    var payload = { username: username, nickname: nickname, content: content };
+    if (replyState.id != null) payload.reply_to = replyState.id;
     client
       .from('messages')
-      .insert({ username: username, nickname: nickname, content: content })
-      .select('id,username,nickname,content,created_at')
+      .insert(payload)
+      .select('id,username,nickname,content,created_at,reply_to')
       .then(function (res) {
         sendBtn.disabled = false;
         if (res.error) {
@@ -795,12 +1373,18 @@
         }
         var row = (res.data || [])[0];
         if (row) addMessage(row); // پیام تکراری از مسیر Realtime با id حذف می‌شود
+        cancelReply();
         input.value = '';
         input.style.height = 'auto';
         counter.textContent = '0 / ' + MAX_LEN;
         counter.classList.remove('warn');
         sentTimes.push(Date.now());
         input.focus();
+      })
+      .catch(function () {
+        // در هر خطای شبکه یا غیرمنتظره، دکمه ارسال حتماً دوباره فعال می‌شود
+        sendBtn.disabled = false;
+        showError(networkErrorMsg());
       });
   });
 
@@ -836,6 +1420,7 @@
     showNickname();
     messagesEl.innerHTML = '';
     shownIds.clear();
+    cancelReply();
     subscribeRealtime();
     input.focus();
   }
