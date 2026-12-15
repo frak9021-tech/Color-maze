@@ -311,7 +311,9 @@
     align-items: center;
     justify-content: center;
     flex: none;
+    overflow: hidden;
   }
+  .chip-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   #nick-label {
     color: var(--text);
     font-weight: 600;
@@ -321,13 +323,63 @@
   }
   #rename-box {
     display: none;
-    gap: 6px;
+    gap: 12px;
     width: 100%;
     padding-top: 10px;
+    align-items: flex-start;
+    flex-wrap: wrap;
   }
   #rename-box.open { display: flex; }
-  #rename-input {
+
+  /* دکمه‌ی تصویر پروفایل در ویرایشگر — کلیک روی آن انتخاب فایل را باز می‌کند */
+  #avatar-btn {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    flex: none;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--grad-accent);
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s var(--ease-soft);
+  }
+  #avatar-btn:hover { transform: scale(1.05); color: #ffffff; }
+  #avatar-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #avatar-btn .avatar-edit-hint {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  #avatar-btn:hover .avatar-edit-hint,
+  #avatar-btn:focus-visible .avatar-edit-hint { opacity: 1; }
+  #avatar-btn .avatar-edit-hint svg { width: 12px; height: 12px; fill: #ffffff; }
+  .profile-fields {
     flex: 1;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .profile-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  #rename-input {
+    width: 100%;
     background: var(--bg-input);
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -335,7 +387,7 @@
     font-family: inherit;
     font-size: 14px;
     padding: 7px 12px;
-    max-width: 340px;
+    max-width: 420px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
   }
   #rename-input:focus {
@@ -369,10 +421,27 @@
     max-width: 72%;
     animation: msg-in 0.22s var(--ease-soft);
     display: flex;
-    align-items: center;
-    gap: 2px;
+    align-items: flex-end;
+    gap: 6px;
   }
   .msg.other { flex-direction: row-reverse; }
+
+  /* تصویر پروفایل کنار هر پیام — همیشه سمت بیرونی حباب */
+  .msg-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 2px;
+    user-select: none;
+  }
+  .msg-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .msg-avatar .avatar-letter { font-size: 15px; font-weight: 700; color: #ffffff; line-height: 1; }
 
   /* دکمه پاسخ دادن روی هر پیام */
   .reply-trigger {
@@ -385,6 +454,7 @@
     color: var(--text-dim);
     opacity: 0;
     flex: none;
+    margin-bottom: 4px;
     transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.12s ease;
   }
   .reply-trigger svg {
@@ -669,6 +739,9 @@
     main { padding: 12px 10px 8px; }
     footer { padding: 8px 10px 10px; }
     .msg { max-width: 88%; }
+    .msg-avatar { width: 28px; height: 28px; margin-bottom: 1px; }
+    .msg-avatar .avatar-letter { font-size: 12px; }
+    #avatar-btn { width: 52px; height: 52px; font-size: 20px; }
     .quote-text { max-width: 56vw; }
     #reply-bar { padding: 7px 10px; }
     #counter { margin: 3px 10px 0; }
@@ -735,9 +808,20 @@
     </button>
   </span>
   <div id="rename-box">
-    <input id="rename-input" type="text" maxlength="30" placeholder="نام مستعار جدید (۲ تا ۳۰ حرف)">
-    <button id="rename-save" type="button" class="soft-btn">ذخیره</button>
-    <button id="rename-cancel" type="button" class="soft-btn">انصراف</button>
+    <button id="avatar-btn" type="button" title="انتخاب تصویر پروفایل" aria-label="انتخاب تصویر پروفایل">
+      <span id="avatar-letter">؟</span>
+      <img id="avatar-preview" alt="" style="display:none">
+      <span class="avatar-edit-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg></span>
+    </button>
+    <div class="profile-fields">
+      <input id="rename-input" type="text" maxlength="30" placeholder="نام مستعار جدید (۲ تا ۳۰ حرف)">
+      <div class="profile-actions">
+        <button id="avatar-remove" type="button" class="soft-btn" hidden>حذف تصویر</button>
+        <button id="rename-save" type="button" class="soft-btn">ذخیره</button>
+        <button id="rename-cancel" type="button" class="soft-btn">انصراف</button>
+      </div>
+    </div>
+    <input id="avatar-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
   </div>
 </header>
 
@@ -781,6 +865,9 @@
   var REMEMBER_MAX = 30 * 24 * 60 * 60 * 1000; // حداکثر ۳۰ روز
   var LOGIN_TRIES_MAX = 5;
   var LOGIN_TRIES_WINDOW = 60000;
+  var AVATAR_MAX_BYTES = 512 * 1024; // حداکثر حجم تصویر پروفایل
+  var AVATAR_DIM = 256;              // بعد بهینه‌سازی تصویر (پیکسل)
+  var AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
   /* ---------- عناصر DOM ---------- */
   var authScreen = document.getElementById('auth-screen');
@@ -810,10 +897,16 @@
   var replyNameEl = document.getElementById('reply-name');
   var replyTextEl = document.getElementById('reply-text');
   var replyCancelBtn = document.getElementById('reply-cancel');
+  var avatarBtn = document.getElementById('avatar-btn');
+  var avatarInput = document.getElementById('avatar-input');
+  var avatarPreview = document.getElementById('avatar-preview');
+  var avatarLetterEl = document.getElementById('avatar-letter');
+  var avatarRemoveBtn = document.getElementById('avatar-remove');
 
   /* ---------- هویت ناشناس (ذخیره در localStorage) ---------- */
   var USERNAME_KEY = 'anonchat.username';
   var NICKNAME_KEY = 'anonchat.nickname';
+  var AVATAR_URL_KEY = 'anonchat.avatar';
   var THEME_KEY = 'anonchat.theme';
   var AUTH_META_KEY = 'anonchat.auth.meta';
   var SB_TOKEN_KEY = 'sb-mwvqtdkwlsqrkkorqzlx-auth-token';
@@ -836,9 +929,77 @@
     localStorage.setItem(NICKNAME_KEY, nickname);
   }
 
+  // نشانی تصویر پروفایل خود کاربر — ذخیره‌ی محلی برای نمایش فوری پیش از واکشی
+  var myAvatarUrl = localStorage.getItem(AVATAR_URL_KEY) || null;
+
+  /* ---------- پروفایل کاربران (کش مشترک با همگام‌سازی Realtime) ---------- */
+  var profileCache = {}; // username → { nickname, avatar_url }
+
+  // فقط نشانی‌های HTTPS معتبر پذیرفته می‌شوند — دفاع در برابر مقدار مخرب avatar_url
+  function safeUrl(u) {
+    return (typeof u === 'string' && u.indexOf('https://') === 0) ? u : null;
+  }
+
+  function avatarUrlOf(uname) {
+    var p = profileCache[uname];
+    return (p && safeUrl(p.avatar_url)) || (uname === username ? safeUrl(myAvatarUrl) : null);
+  }
+
+  function displayName(uname, fallback) {
+    var p = profileCache[uname];
+    return (p && p.nickname) || fallback || 'کاربر ناشناس';
+  }
+
+  // رنگ حرف اول نام از هش username — تمایز بصری کاربران بدون تصویر
+  var AVATAR_PALETTE = ['#e17076', '#7bc862', '#65aadd', '#a695e7', '#ee7aae', '#f2a33c', '#6ec9cb', '#faa774'];
+  function nameColor(seed) {
+    var h = 0;
+    for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
+  }
+
+  function setLetterAvatar(el, uname) {
+    el.style.background = nameColor(uname);
+    el.textContent = '';
+    var s = document.createElement('span');
+    s.className = 'avatar-letter';
+    s.textContent = (displayName(uname, '؟').trim().charAt(0)) || '؟';
+    el.appendChild(s);
+  }
+
+  function renderMessageAvatar(el, uname) {
+    var url = avatarUrlOf(uname);
+    if (url) {
+      el.style.background = '';
+      el.textContent = '';
+      var img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = function () { setLetterAvatar(el, uname); }; // تصویر در دسترس نبود → حرف اول نام
+      el.appendChild(img);
+    } else {
+      setLetterAvatar(el, uname);
+    }
+  }
+
+  function renderChipAvatar() {
+    var url = avatarUrlOf(username);
+    if (url) {
+      chipAvatar.textContent = '';
+      var img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.onerror = function () { chipAvatar.textContent = (nickname.trim().charAt(0) || '؟'); };
+      chipAvatar.appendChild(img);
+    } else {
+      chipAvatar.textContent = (nickname.trim().charAt(0) || '؟');
+    }
+  }
+
   function showNickname() {
     nickLabel.textContent = nickname;
-    chipAvatar.textContent = (nickname.trim().charAt(0) || '؟');
+    renderChipAvatar();
   }
   showNickname();
 
@@ -889,6 +1050,7 @@
     wrap.className = 'msg ' + (row.username === username ? 'own' : 'other');
     wrap.setAttribute('data-mid', row.id);
     wrap.setAttribute('data-cat', row.created_at || '');
+    wrap.setAttribute('data-user', row.username); // برای به‌روزرسانی زنده‌ی پروفایل
 
     var bubble = document.createElement('div');
     bubble.className = 'msg-bubble';
@@ -936,7 +1098,7 @@
     if (row.username !== username) {
       var sender = document.createElement('div');
       sender.className = 'msg-sender';
-      sender.textContent = row.nickname || 'کاربر ناشناس';
+      sender.textContent = displayName(row.username, row.nickname);
       bubble.appendChild(sender);
     }
 
@@ -951,6 +1113,12 @@
     bubble.appendChild(time);
 
     wrap.appendChild(bubble);
+
+    /* تصویر پروفایل — همیشه نخستین فرزند تا در سمت بیرونی حباب قرار گیرد */
+    var av = document.createElement('div');
+    av.className = 'msg-avatar';
+    renderMessageAvatar(av, row.username);
+    wrap.insertBefore(av, wrap.firstChild);
 
     /* دکمه پاسخ دادن */
     var trigger = document.createElement('button');
@@ -1014,7 +1182,7 @@
   /* ---------- قابلیت Reply ---------- */
 
   function fillQuote(qname, qtext, orig) {
-    qname.textContent = orig.nickname || 'کاربر ناشناس';
+    qname.textContent = displayName(orig.username, orig.nickname);
     var t = String(orig.content == null ? '' : orig.content).replace(/\s+/g, ' ').trim();
     qtext.textContent = t.length > 120 ? t.slice(0, 120) + '…' : t;
   }
@@ -1088,7 +1256,7 @@
 
   function setReply(row) {
     replyState.id = row.id;
-    replyNameEl.textContent = row.nickname || 'کاربر ناشناس';
+    replyNameEl.textContent = displayName(row.username, row.nickname);
     var t = String(row.content == null ? '' : row.content).replace(/\s+/g, ' ').trim();
     replyTextEl.textContent = t.length > 90 ? t.slice(0, 90) + '…' : t;
     replyBar.classList.add('show');
@@ -1205,6 +1373,7 @@
     connected = false;
     inChat = false;
     cancelReply();
+    closeProfileBox();
     clearAuthAll();
     document.body.classList.add('locked');
     if (message) showLoginError(message);
@@ -1349,6 +1518,63 @@
      بخش چت — منطق بدون تغییر؛ فقط ظاهر جدید
      ================================================================ */
 
+  /* ---------- همگام‌سازی پروفایل‌ها ---------- */
+  function loadProfiles() {
+    if (!client) return;
+    client
+      .from('profiles')
+      .select('username,nickname,avatar_url')
+      .then(function (res) {
+        if (res.error) return; // جدول هنوز ساخته نشده باشد — غیرقطعی
+        (res.data || []).forEach(applyProfile);
+        if (!profileCache[username]) ensureOwnProfile(); // نخستین ورود این کاربر
+      })
+      .catch(function () {});
+  }
+
+  // ثبت پروفایل خود کاربر برای نمایش نام/تصویر نزد دیگران
+  function ensureOwnProfile() {
+    if (!client) return;
+    client
+      .from('profiles')
+      .upsert({ username: username, nickname: nickname, avatar_url: myAvatarUrl || null, updated_at: new Date().toISOString() })
+      .then(function (res) {
+        if (!res.error) {
+          profileCache[username] = { nickname: nickname, avatar_url: myAvatarUrl || null };
+        }
+      })
+      .catch(function () {});
+  }
+
+  // اعمال یک پروفایل روی کش، چیپ هدر و پیام‌های نمایش‌داده‌شده
+  function applyProfile(p) {
+    if (!p || !p.username) return;
+    profileCache[p.username] = { nickname: p.nickname, avatar_url: p.avatar_url };
+    if (p.username === username) {
+      nickname = p.nickname || nickname;
+      localStorage.setItem(NICKNAME_KEY, nickname);
+      myAvatarUrl = safeUrl(p.avatar_url);
+      if (myAvatarUrl) localStorage.setItem(AVATAR_URL_KEY, myAvatarUrl);
+      else localStorage.removeItem(AVATAR_URL_KEY);
+      showNickname();
+    }
+    updateMessagesFor(p.username);
+  }
+
+  // به‌روزرسانی زنده‌ی نام و تصویر در همه‌ی پیام‌های نمایش‌داده‌شده‌ی یک کاربر
+  function updateMessagesFor(uname) {
+    var key = String(uname);
+    var sel = (window.CSS && CSS.escape) ? CSS.escape(key) : key.replace(/[^a-zA-Z0-9_-]/g, '');
+    var nodes = messagesEl.querySelectorAll('[data-user="' + sel + '"]');
+    for (var i = 0; i < nodes.length; i++) {
+      var wrap = nodes[i];
+      var av = wrap.querySelector('.msg-avatar');
+      if (av) renderMessageAvatar(av, key);
+      var sender = wrap.querySelector('.msg-sender');
+      if (sender) sender.textContent = displayName(key, sender.textContent);
+    }
+  }
+
   function subscribeRealtime() {
     if (!client) return;
     if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
@@ -1361,6 +1587,9 @@
       .on('postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages' },
         function (payload) { addMessage(payload.new); })
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        function (payload) { if (payload.new) applyProfile(payload.new); })
       .subscribe(function (status) {
         if (status === 'SUBSCRIBED') {
           connected = true;
@@ -1494,29 +1723,230 @@
       });
   });
 
-  /* ---------- تغییر نام مستعار ---------- */
-  renameBtn.addEventListener('click', function () {
-    renameBox.classList.toggle('open');
-    renameInput.value = nickname;
-    if (renameBox.classList.contains('open')) renameInput.focus();
-  });
-  renameCancel.addEventListener('click', function () { renameBox.classList.remove('open'); });
+  /* ---------- ویرایش پروفایل (نام مستعار و تصویر) ---------- */
+  var pendingAvatarFile = null;   // فایل انتخاب‌شده‌ی هنوز ذخیره‌نشده
+  var pendingAvatarRemove = false;
+  var previewUrl = null;          // URL موقت پیش‌نمایش (برای آزادسازی حافظه)
+  var savingProfile = false;
 
-  function saveNickname() {
+  function setEditorAvatar(url, isObjectUrl) {
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    if (url) {
+      avatarPreview.src = url;
+      avatarPreview.style.display = '';
+      avatarLetterEl.style.display = 'none';
+      avatarRemoveBtn.hidden = false;
+    } else {
+      avatarPreview.style.display = 'none';
+      avatarPreview.removeAttribute('src');
+      avatarLetterEl.style.display = '';
+      avatarLetterEl.textContent = (nickname.trim().charAt(0) || '؟');
+      avatarRemoveBtn.hidden = true;
+    }
+    previewUrl = isObjectUrl ? url : null;
+  }
+
+  function openProfileBox() {
+    renameBox.classList.add('open');
+    renameInput.value = nickname;
+    pendingAvatarFile = null;
+    pendingAvatarRemove = false;
+    avatarInput.value = '';
+    setEditorAvatar(avatarUrlOf(username));
+    renameInput.focus();
+  }
+
+  function closeProfileBox() {
+    renameBox.classList.remove('open');
+    pendingAvatarFile = null;
+    pendingAvatarRemove = false;
+    avatarInput.value = '';
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+  }
+
+  renameBtn.addEventListener('click', function () {
+    if (renameBox.classList.contains('open')) closeProfileBox();
+    else openProfileBox();
+  });
+  renameCancel.addEventListener('click', closeProfileBox);
+
+  avatarBtn.addEventListener('click', function () { avatarInput.click(); });
+
+  // انتخاب تصویر — اعتبارسنجی نوع و حجم پیش از پذیرش، با پیش‌نمایش فوری
+  avatarInput.addEventListener('change', function () {
+    var f = avatarInput.files && avatarInput.files[0];
+    if (!f) return;
+    if (AVATAR_TYPES.indexOf(f.type) === -1) {
+      showError('فرمت تصویر پشتیبانی نمی‌شود — فقط JPEG، PNG، WebP یا GIF.');
+      avatarInput.value = '';
+      return;
+    }
+    if (f.size > AVATAR_MAX_BYTES) {
+      showError('حجم تصویر باید کمتر از ۵۱۲ کیلوبایت باشد.');
+      avatarInput.value = '';
+      return;
+    }
+    var objUrl = URL.createObjectURL(f);
+    var im = new Image();
+    im.onload = function () {
+      pendingAvatarFile = f;
+      pendingAvatarRemove = false;
+      setEditorAvatar(objUrl, true);
+    };
+    im.onerror = function () {
+      URL.revokeObjectURL(objUrl);
+      showError('فایل انتخاب‌شده تصویر معتبری نیست.');
+      avatarInput.value = '';
+    };
+    im.src = objUrl;
+  });
+
+  avatarRemoveBtn.addEventListener('click', function () {
+    pendingAvatarRemove = true;
+    pendingAvatarFile = null;
+    avatarInput.value = '';
+    setEditorAvatar(null);
+  });
+
+  /* بررسی امضای بایت‌های فایل — دفاع در برابر فایل جعلی با نوع/پسوند نادرست */
+  function sniffImage(file) {
+    return new Promise(function (resolve) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var b = new Uint8Array(fr.result || []);
+        var kind = null;
+        if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) kind = 'jpg';
+        else if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) kind = 'png';
+        else if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) kind = 'gif';
+        else if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+                 b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) kind = 'webp';
+        resolve(kind);
+      };
+      fr.onerror = function () { resolve(null); };
+      fr.readAsArrayBuffer(file.slice(0, 16));
+    });
+  }
+
+  /* بهینه‌سازی تصویر: حداکثر ۲۵۶ پیکسل و خروجی WebP — GIF بدون تغییر آپلود می‌شود */
+  function resizeAvatar(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        try {
+          var scale = Math.min(1, AVATAR_DIM / Math.max(im.naturalWidth, im.naturalHeight));
+          var w = Math.max(1, Math.round(im.naturalWidth * scale));
+          var h = Math.max(1, Math.round(im.naturalHeight * scale));
+          var c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(im, 0, 0, w, h);
+          c.toBlob(function (blob) {
+            if (blob && blob.size <= AVATAR_MAX_BYTES) resolve(blob);
+            else reject(new Error(blob ? 'حجم تصویر پس از بهینه‌سازی همچنان زیاد است.' : 'پردازش تصویر ناموفق بود.'));
+          }, 'image/webp', 0.85);
+        } catch (e) {
+          reject(new Error('پردازش تصویر ناموفق بود.'));
+        }
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('تصویر قابل پردازش نیست.')); };
+      im.src = url;
+    });
+  }
+
+  function uploadAvatarFile(blob, ext) {
+    var path = username + '/' + username + '-' + Date.now() + '.' + ext;
+    return client.storage
+      .from('avatars')
+      .upload(path, blob, { contentType: blob.type, cacheControl: '3600' })
+      .then(function (res) {
+        if (res.error) throw new Error(res.error.message);
+        var pub = client.storage.from('avatars').getPublicUrl(path);
+        var url = pub && pub.data && safeUrl(pub.data.publicUrl);
+        if (!url) throw new Error('دریافت نشانی عمومی تصویر ناموفق بود.');
+        return { url: url };
+      });
+  }
+
+  // حذف بی‌سر و صدای تصویر قبلی از Storage — فقط فایل‌های داخل پوشه‌ی خود کاربر
+  function deleteOldAvatar(url) {
+    try {
+      var marker = '/storage/v1/object/public/avatars/';
+      var i = url.indexOf(marker);
+      if (i === -1) return;
+      var path = url.slice(i + marker.length);
+      if (!path || path.indexOf(username + '/') !== 0) return;
+      var rm = client.storage.from('avatars').remove([path]);
+      if (rm && typeof rm.catch === 'function') rm.catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ذخیره‌ی پروفایل: آپلود تصویر (در صورت انتخاب) + upsert در جدول profiles */
+  function saveProfile() {
+    if (savingProfile) return;
     var v = renameInput.value.trim();
     if (v.length < 2 || v.length > 30) {
       showError('نام مستعار باید بین ۲ تا ۳۰ حرف باشد.');
       return;
     }
-    nickname = v;
-    localStorage.setItem(NICKNAME_KEY, nickname);
-    showNickname();
-    renameBox.classList.remove('open');
+    if (!client) { showError('برای ذخیره‌ی پروفایل باید در چت وارد شده باشید.'); return; }
+    if (!navigator.onLine) { showError(networkErrorMsg()); return; }
+
+    savingProfile = true;
+    renameSave.disabled = true;
+
+    var task;
+    if (pendingAvatarFile) {
+      task = sniffImage(pendingAvatarFile).then(function (kind) {
+        if (!kind) throw new Error('محتوای فایل با فرمت اعلام‌شده هم‌خوانی ندارد.');
+        if (kind === 'gif') return uploadAvatarFile(pendingAvatarFile, 'gif');
+        return resizeAvatar(pendingAvatarFile).then(function (blob) {
+          var ext = blob.type === 'image/png' ? 'png' : (blob.type === 'image/webp' ? 'webp' : 'jpg');
+          return uploadAvatarFile(blob, ext);
+        });
+      });
+    } else if (pendingAvatarRemove) {
+      task = Promise.resolve({ removed: true });
+    } else {
+      task = Promise.resolve(null);
+    }
+
+    task
+      .then(function (up) {
+        var avatarUrl = myAvatarUrl || null;
+        if (up && up.removed) avatarUrl = null;
+        if (up && up.url) avatarUrl = up.url;
+        return client
+          .from('profiles')
+          .upsert({ username: username, nickname: v, avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+          .then(function (res) {
+            if (res.error) throw new Error(res.error.message);
+            if (up && up.url && myAvatarUrl && myAvatarUrl !== up.url) deleteOldAvatar(myAvatarUrl);
+            nickname = v;
+            localStorage.setItem(NICKNAME_KEY, nickname);
+            myAvatarUrl = avatarUrl;
+            if (myAvatarUrl) localStorage.setItem(AVATAR_URL_KEY, myAvatarUrl);
+            else localStorage.removeItem(AVATAR_URL_KEY);
+            profileCache[username] = { nickname: nickname, avatar_url: myAvatarUrl };
+            showNickname();
+            updateMessagesFor(username);
+            closeProfileBox();
+          });
+      })
+      .catch(function (err) {
+        // در هر خطا، دکمه‌ی ذخیره دوباره فعال و پیام مناسب نمایش داده می‌شود
+        showError('ذخیره‌ی پروفایل ناموفق بود: ' + ((err && err.message) || networkErrorMsg()));
+      })
+      .then(function () {
+        savingProfile = false;
+        renameSave.disabled = false;
+      });
   }
-  renameSave.addEventListener('click', saveNickname);
+  renameSave.addEventListener('click', saveProfile);
   renameInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); saveNickname(); }
-    if (e.key === 'Escape') renameBox.classList.remove('open');
+    if (e.key === 'Enter') { e.preventDefault(); saveProfile(); }
+    if (e.key === 'Escape') closeProfileBox();
   });
 
   /* ---------- ورود به حالت چت ---------- */
@@ -1528,6 +1958,7 @@
     shownIds.clear();
     cancelReply();
     subscribeRealtime();
+    loadProfiles();
     input.focus();
   }
 
