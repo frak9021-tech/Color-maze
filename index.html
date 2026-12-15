@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>چت‌روم ناشناس</title>
-<meta name="description" content="چت‌روم عمومی ناشناس، بدون ثبت‌نام">
+<meta name="description" content="چت‌روم خصوصی با رمز مشترک">
 <style>
   :root {
     --bg: #111417;
@@ -42,6 +42,71 @@
     flex-direction: column;
     font-size: 15px;
     line-height: 1.7;
+  }
+
+  /* ---------- صفحه ورود ---------- */
+  #auth-screen {
+    flex: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  body.locked #auth-screen { display: flex; }
+  body.locked > header,
+  body.locked > main,
+  body.locked > #error-bar,
+  body.locked > footer { display: none; }
+  .auth-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .auth-card h2 { font-size: 18px; margin-bottom: 6px; }
+  .auth-card .hint { font-size: 13px; color: var(--text-dim); margin-bottom: 18px; }
+  #login-password {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  #login-password:focus { outline: 1px solid var(--accent); }
+  .remember-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .remember-row input { accent-color: var(--accent); width: 15px; height: 15px; }
+  #login-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px;
+  }
+  #login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .login-error {
+    color: var(--error);
+    font-size: 13px;
+    min-height: 20px;
+    margin-top: 10px;
+    white-space: pre-wrap;
   }
 
   header {
@@ -213,10 +278,27 @@
     footer { padding: 8px 12px 10px; }
     .msg { max-width: 90%; }
     #send { padding: 10px 16px; }
+    .auth-card { padding: 22px 16px; }
   }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <h2>چت‌روم ناشناس</h2>
+    <p class="hint">این چت‌روم خصوصی است. برای ورود، رمز مشترک را وارد کنید.</p>
+    <form id="login-form" autocomplete="off">
+      <input id="login-password" type="password" maxlength="128" placeholder="رمز مشترک" autocomplete="current-password">
+      <label class="remember-row">
+        <input id="remember-me" type="checkbox" checked>
+        مرا به خاطر بسپار (حداکثر ۳۰ روز)
+      </label>
+      <button id="login-btn" type="submit">ورود</button>
+      <div id="login-error" class="login-error" role="alert"></div>
+    </form>
+  </div>
+</div>
 
 <header>
   <h1>چت‌روم ناشناس</h1>
@@ -226,6 +308,7 @@
     نام شما: <span id="nick-label">…</span>
     <button id="rename-btn" type="button">تغییر نام</button>
     <button id="theme-btn" type="button">حالت روشن</button>
+    <button id="logout-btn" type="button">خروج</button>
   </span>
   <div id="rename-box">
     <input id="rename-input" type="text" maxlength="30" placeholder="نام مستعار جدید (۲ تا ۳۰ حرف)">
@@ -250,16 +333,26 @@
 (function () {
   'use strict';
 
-  /* ---------- تنظیمات Supabase (فقط کلید Publishable — هرگز Secret Key اینجا قرار نگیرد) ---------- */
+  /* ---------- تنظیمات Supabase (فقط کلید Publishable — هرگز Secret Key / رمز مشترک اینجا قرار نگیرد) ---------- */
   var SUPABASE_URL = 'https://mwvqtdkwlsqrkkorqzlx.supabase.co';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TUAGTFAp6rDLK7j2nutqFA_mkOYn1mU';
+  var LOGIN_FN_URL = SUPABASE_URL + '/functions/v1/chat-access';
   var MAX_LEN = 1000;
   var LOAD_LIMIT = 50;
   var RATE_MAX = 5;          // حداکثر تعداد پیام در پنجره زمانی
   var RATE_WINDOW = 10000;   // پنجره زمانی به میلی‌ثانیه
   var RETRY_DELAY = 5000;    // فاصله تلاش مجدد اتصال Realtime
+  var REMEMBER_MAX = 30 * 24 * 60 * 60 * 1000; // حداکثر ۳۰ روز
+  var LOGIN_TRIES_MAX = 5;
+  var LOGIN_TRIES_WINDOW = 60000;
 
   /* ---------- عناصر DOM ---------- */
+  var authScreen = document.getElementById('auth-screen');
+  var loginForm = document.getElementById('login-form');
+  var loginPassword = document.getElementById('login-password');
+  var rememberMe = document.getElementById('remember-me');
+  var loginBtn = document.getElementById('login-btn');
+  var loginError = document.getElementById('login-error');
   var messagesEl = document.getElementById('messages');
   var statusEl = document.getElementById('status');
   var statusText = document.getElementById('status-text');
@@ -275,11 +368,14 @@
   var renameSave = document.getElementById('rename-save');
   var renameCancel = document.getElementById('rename-cancel');
   var themeBtn = document.getElementById('theme-btn');
+  var logoutBtn = document.getElementById('logout-btn');
 
   /* ---------- هویت ناشناس (ذخیره در localStorage) ---------- */
   var USERNAME_KEY = 'anonchat.username';
   var NICKNAME_KEY = 'anonchat.nickname';
   var THEME_KEY = 'anonchat.theme';
+  var AUTH_META_KEY = 'anonchat.auth.meta';
+  var SB_TOKEN_KEY = 'sb-mwvqtdkwlsqrkkorqzlx-auth-token';
 
   function randomDigits(n) {
     var s = '';
@@ -374,19 +470,212 @@
     errorTimer = setTimeout(function () { errorBar.classList.remove('show'); }, 6000);
   }
 
+  function showLoginError(msg) {
+    loginError.textContent = msg;
+  }
+
   /* ---------- وضعیت اتصال ---------- */
   function setStatus(kind, text) {
     statusEl.className = kind;
     statusText.textContent = text;
   }
 
-  /* ---------- Supabase ---------- */
-  var client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  /* ================================================================
+     احراز هویت با نشست مشترک Supabase
+     - رمز مشترک → Edge Function (chat-access) → access_token / refresh_token
+     - نشست در supabase-js با setSession برقرار و با autoRefreshToken تمدید می‌شود
+     - «مرا به خاطر بسپار»: نشست در localStorage + مهلت ۳۰ روزه از زمان ورود
+     - بدون تیک: نشست در sessionStorage (با بستن مرورگر پاک می‌شود)
+     ================================================================ */
+
+  function makeStorage(useLocalStorage) {
+    var s = useLocalStorage ? window.localStorage : window.sessionStorage;
+    return {
+      getItem: function (k) { try { return s.getItem(k); } catch (e) { return null; } },
+      setItem: function (k, v) { try { s.setItem(k, v); } catch (e) {} },
+      removeItem: function (k) { try { s.removeItem(k); } catch (e) {} }
+    };
+  }
+
+  // خواندن متادیتای نشست قبلی: اول localStorage (remember=true) بعد sessionStorage
+  function readAuthMeta() {
+    try {
+      var raw = localStorage.getItem(AUTH_META_KEY);
+      if (raw) {
+        var m = JSON.parse(raw);
+        if (m && typeof m.login_ts === 'number') return { remember: true, login_ts: m.login_ts };
+      }
+      raw = sessionStorage.getItem(AUTH_META_KEY);
+      if (raw) {
+        var m2 = JSON.parse(raw);
+        if (m2 && typeof m2.login_ts === 'number') return { remember: false, login_ts: m2.login_ts };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function storeAuthMeta(remember) {
+    var meta = JSON.stringify({ remember: remember, login_ts: Date.now() });
+    if (remember) {
+      localStorage.setItem(AUTH_META_KEY, meta);
+      sessionStorage.removeItem(AUTH_META_KEY);
+    } else {
+      sessionStorage.setItem(AUTH_META_KEY, meta);
+      localStorage.removeItem(AUTH_META_KEY);
+    }
+  }
+
+  // پاک‌سازی کامل اطلاعات نشست از هر دو حافظه
+  function clearAuthAll() {
+    try { localStorage.removeItem(AUTH_META_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(AUTH_META_KEY); } catch (e) {}
+    try { localStorage.removeItem(SB_TOKEN_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(SB_TOKEN_KEY); } catch (e) {}
+  }
+
+  var client = null;
   var channel = null;
   var retryTimer = null;
   var connected = false;
+  var inChat = false;
+
+  function handleAuthFailure(message) {
+    if (channel) { try { client.removeChannel(channel); } catch (e) {} channel = null; }
+    if (client) { try { client.auth.signOut(); } catch (e) {} }
+    client = null;
+    connected = false;
+    inChat = false;
+    clearAuthAll();
+    document.body.classList.add('locked');
+    if (message) showLoginError(message);
+    loginPassword.value = '';
+    loginPassword.focus();
+  }
+
+  /* ---------- ورود از طریق Edge Function ---------- */
+  var loginTries = [];
+
+  function loginThrottled() {
+    var now = Date.now();
+    loginTries = loginTries.filter(function (t) { return now - t < LOGIN_TRIES_WINDOW; });
+    return loginTries.length >= LOGIN_TRIES_MAX;
+  }
+
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var password = loginPassword.value;
+    loginError.textContent = '';
+
+    if (!password) { showLoginError('رمز مشترک را وارد کنید.'); return; }
+    if (password.length > 128) { showLoginError('رمز واردشده بیش از حد طولانی است.'); return; }
+    if (loginThrottled()) {
+      showLoginError('تلاش‌های ورود زیاد است — یک دقیقه دیگر دوباره امتحان کنید.');
+      return;
+    }
+
+    loginBtn.disabled = true;
+    showLoginError('در حال بررسی رمز…');
+
+    fetch(LOGIN_FN_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({ password: password })
+    })
+      .then(function (res) {
+        return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
+      })
+      .then(function (r) {
+        loginTries.push(Date.now());
+        if (!r.ok || !r.data || !r.data.success || !r.data.access_token || !r.data.refresh_token) {
+          loginBtn.disabled = false;
+          showLoginError((r.data && r.data.error) ? r.data.error : 'ورود ناموفق بود. دوباره تلاش کنید.');
+          return;
+        }
+        var remember = rememberMe.checked;
+
+        // پاک کردن بقایای نشست قبلی از حافظه‌ی دیگر
+        clearAuthAll();
+        storeAuthMeta(remember);
+
+        client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: {
+            storage: makeStorage(remember),
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false
+          }
+        });
+
+        return client.auth.setSession({
+          access_token: r.data.access_token,
+          refresh_token: r.data.refresh_token
+        }).then(function (res) {
+          loginBtn.disabled = false;
+          if (res.error) {
+            handleAuthFailure('ایجاد نشست ناموفق بود: ' + res.error.message);
+            return;
+          }
+          enterChat();
+        });
+      })
+      .catch(function () {
+        loginBtn.disabled = false;
+        showLoginError('اتصال به سرور ورود برقرار نشد — اینترنت یا سرویس را بررسی کنید.');
+      });
+  });
+
+  /* ---------- بازگردانی نشست در بازدید مجدد ---------- */
+  function tryRestoreSession() {
+    var meta = readAuthMeta();
+    if (!meta) { loginPassword.focus(); return; }
+
+    showLoginError('در حال بررسی نشست قبلی…');
+
+    // مهلت ۳۰ روزه از زمان ورود — پس از آن ورود مجدد لازم است
+    if (Date.now() - meta.login_ts > REMEMBER_MAX) {
+      clearAuthAll();
+      showLoginError('');
+      loginPassword.focus();
+      return;
+    }
+
+    client = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: {
+        storage: makeStorage(meta.remember),
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      }
+    });
+
+    client.auth.getSession().then(function (res) {
+      if (!res.data.session) { handleAuthFailure('نشست قبلی منقضی شده — دوباره وارد شوید.'); return; }
+      // اعتبارسنجی واقعی توکن با سرور (نه فقط بررسی localStorage)
+      client.auth.getUser().then(function (u) {
+        if (u.error) {
+          handleAuthFailure('نشست قبلی معتبر نیست — دوباره وارد شوید.');
+          return;
+        }
+        enterChat();
+      });
+    });
+  }
+
+  /* ---------- خروج ---------- */
+  logoutBtn.addEventListener('click', function () {
+    handleAuthFailure('');
+    showLoginError('');
+  });
+
+  /* ================================================================
+     بخش چت (همان منطق قبلی) — اما فقط پس از ورود اجرا می‌شود
+     ================================================================ */
 
   function subscribeRealtime() {
+    if (!client) return;
     if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
     if (channel) { client.removeChannel(channel); channel = null; }
 
@@ -416,11 +705,13 @@
   }
 
   window.addEventListener('online', function () {
-    if (!connected) subscribeRealtime();
+    if (inChat && !connected) subscribeRealtime();
   });
   window.addEventListener('offline', function () {
-    connected = false;
-    setStatus('offline', 'شما آفلاین هستید');
+    if (inChat) {
+      connected = false;
+      setStatus('offline', 'شما آفلاین هستید');
+    }
   });
 
   /* ---------- بارگذاری پیام‌های قبلی ---------- */
@@ -432,6 +723,11 @@
       .limit(LOAD_LIMIT)
       .then(function (res) {
         if (res.error) {
+          // اگر توکن دیگر معتبر نباشد یا RLS اجازه ندهد
+          if (res.error.code === 'PGRST301' || res.error.message.indexOf('JWT') !== -1) {
+            handleAuthFailure('نشست شما منقضی شده — دوباره وارد شوید.');
+            return;
+          }
           showError('خطا در دریافت پیام‌ها: ' + res.error.message);
           return;
         }
@@ -486,6 +782,10 @@
       .then(function (res) {
         sendBtn.disabled = false;
         if (res.error) {
+          if (res.error.code === 'PGRST301' || res.error.message.indexOf('JWT') !== -1) {
+            handleAuthFailure('نشست شما منقضی شده — دوباره وارد شوید.');
+            return;
+          }
           if (!navigator.onLine) {
             showError('ارسال ناموفق بود — اتصال اینترنت قطع است.');
           } else {
@@ -529,9 +829,19 @@
     if (e.key === 'Escape') renameBox.classList.remove('open');
   });
 
-  /* ---------- شروع ---------- */
-  subscribeRealtime();
-  input.focus();
+  /* ---------- ورود به حالت چت ---------- */
+  function enterChat() {
+    inChat = true;
+    document.body.classList.remove('locked');
+    showNickname();
+    messagesEl.innerHTML = '';
+    shownIds.clear();
+    subscribeRealtime();
+    input.focus();
+  }
+
+  /* ---------- شروع: تلاش برای بازگردانی نشست، در غیر این صورت صفحه ورود ---------- */
+  tryRestoreSession();
 })();
 </script>
 </body>
